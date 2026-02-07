@@ -1,0 +1,53 @@
+:root {
+  --primary: #ff4d6d;
+  --secondary: #ff85a1;
+  --glass: rgba(255, 255, 255, 0.2);
+}
+
+body {
+  margin: 0;
+  background: #0a0a0a; /* Dark background makes the pinks pop */
+  color: white;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+#canvas-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3rem;
+  border-radius: 24px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  text-align: center;
+  z-index: 10;
+  max-width: 500px;
+}
+
+.btn {
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  padding: 12px 30px;
+  border-radius: 50px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#yes {
+  background: linear-gradient(45deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+}
+
+#no {
+  background: white;
+  color: var(--primary);
+  position: absolute;
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>For You ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    :root { --deep-red: #a31621; --pearl: #fcfaf9; --text: #2d0a0e; }
+
+    body { 
+      margin: 0; height: 100vh; background: var(--pearl);
+      display: flex; justify-content: center; align-items: center;
+      font-family: 'Inter', sans-serif; overflow: hidden; color: var(--text);
+    }
+
+    body::after { 
+      content: ""; position: fixed; inset: 0;
+      background: radial-gradient(circle, transparent 60%, rgba(163,22,33,0.03) 100%);
+      pointer-events: none; z-index: 5;
+    }
+
+    #heartCanvas {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 1;
+    }
+
+    .info-stamp { 
+      position: absolute; top: 40px; right: 40px;
+      padding: 15px 25px;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 4px;
+      border: 1px solid rgba(163,22,33,0.1);
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: var(--deep-red);
+      z-index: 20;
+    }
+
+    .content { 
+      text-align: center;
+      z-index: 10;
+      width: 90%;
+      max-width: 700px; /* scales up on large screens */
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      margin-bottom: 1.2rem;
+      color: var(--deep-red);
+      opacity: 0;
+      animation: fadeIn 2.5s forwards 0.5s;
+    }
+
+    .video-placeholder {
+      width: 100%;
+      aspect-ratio: 16 / 9; /* keeps ratio */
+      height: auto;
+      background: black; /* letterbox bars if needed */
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(163,22,33,0.1);
+      border: 1px solid rgba(163,22,33,0.05);
+      opacity: 0;
+      animation: slideUp 1.5s forwards 1s;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .quote {
+      margin-top: 5px; /* moved closer to video */
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--deep-red);
+      opacity: 0;
+      animation: fadeIn 2s forwards 1.8s;
+    }
+
+    #overlay {
+      position: fixed; inset: 0;
+      background: var(--pearl);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 100;
+      transition: opacity 1.2s;
+    }
+
+    #overlay p {
+      letter-spacing: 6px;
+      font-weight: 300;
+      opacity: 0.4;
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive enhancements for larger screens */
+    @media (min-width: 1200px) {
+      .content {
+        max-width: 900px;
+      }
+      h1 {
+        font-size: 3.8rem;
+      }
+      .quote {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="overlay" onclick="startExperience()">
+    <p>CLICK TO OPEN</p>
+  </div>
+
+  <canvas id="heartCanvas"></canvas>
+
+  <div class="info-stamp">MEMORIES // 14.02.2026</div>
+
+  <div class="content">
+    <h1>Hey Handsome</h1>
+
+    <div class="video-placeholder">
+      <video id="valentineVideo" src="Valentine_video.mov" controls></video>
+    </div>
+
+    <div class="quote">
+      "You are my favourite person in the whole world.<br>
+      I love you baby.<br>
+      Happy first Valentine's Day together! ❤️"
+    </div>
+  </div>
+
+  <script>
+    // ❤️ Floating hearts
+    const canvas = document.getElementById("heartCanvas");
+    const ctx = canvas.getContext("2d");
+    const hearts = [];
+
+    function resize() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    class Heart {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 50;
+        this.size = Math.random() * 12 + 12;
+        this.speed = Math.random() * 1.5 + 1;
+        this.opacity = Math.random() * 0.4 + 0.1;
+        this.angle = Math.random() * Math.PI * 2;
+      }
+      update() {
+        this.y -= this.speed;
+        this.x += Math.sin(this.angle) * 0.5;
+        this.angle += 0.02;
+        if (this.y < -50) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = `rgba(163,22,33,${this.opacity})`;
+        ctx.font = `${this.size}px serif`;
+        ctx.fillText("❤️", this.x, this.y);
+      }
+    }
+
+    for (let i = 0; i < 30; i++) hearts.push(new Heart());
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hearts.forEach(h => { h.update(); h.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ▶️ Start experience
+    function startExperience() {
+      const overlay = document.getElementById("overlay");
+      const video = document.getElementById("valentineVideo");
+
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 1200);
+
+      video.currentTime = 0;
+      video.muted = false;
+      video.play();
+    }
+  </script>
+
+</body>
+</html>

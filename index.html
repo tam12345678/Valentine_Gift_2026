@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Be My Valentine? ❤️</title>
+
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
   <style>
     :root { 
       --deep-red: #a31621; 
@@ -14,28 +16,60 @@
     }
     
     body { 
-      margin: 0; height: 100vh; background: var(--pearl-white); 
-      display: flex; justify-content: center; align-items: center; 
-      font-family: 'Inter', sans-serif; overflow: hidden; color: var(--text-main); 
+      margin: 0; 
+      height: 100vh; 
+      background: var(--pearl-white); 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      font-family: 'Inter', sans-serif; 
+      overflow: hidden; 
+      color: var(--text-main); 
     }
     
-    /* Cursor Trail Canvas */
-    canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 100; }
+    canvas { 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      pointer-events: none; 
+    }
+
+    #flowCanvas {
+      z-index: 1;
+    }
+
+    #trailCanvas {
+      z-index: 100;
+    }
 
     .bg-gradient { 
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
       background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f7f1f1 100%); 
       z-index: -2; 
     }
     
     .glass-card {
-      background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(163, 22, 33, 0.1); padding: 3.5rem; border-radius: 4px;
-      text-align: center; box-shadow: 0 40px 100px rgba(163, 22, 33, 0.05);
-      z-index: 10; width: 90%; max-width: 400px; animation: cardRise 1.2s ease;
+      background: rgba(255, 255, 255, 0.6); 
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(163, 22, 33, 0.1); 
+      padding: 3.5rem; 
+      border-radius: 4px;
+      text-align: center; 
+      box-shadow: 0 40px 100px rgba(163, 22, 33, 0.05);
+      z-index: 10; 
+      width: 90%; 
+      max-width: 400px; 
+      animation: cardRise 1.2s ease;
     }
 
-    @keyframes cardRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardRise { 
+      from { opacity: 0; transform: translateY(40px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
 
     .media-area { 
       width: 150px; 
@@ -48,37 +82,64 @@
       justify-content: center; 
       overflow: hidden; 
       box-shadow: 0 10px 30px rgba(163, 22, 33, 0.1);
-      border: 3px solid white; /* Adds a nice polaroid-style border */
+      border: 3px solid white;
     }
 
-    /* Updated to ensure photo.jfif looks good */
     .media-area img { 
       width: 100%; 
       height: 100%; 
-      object-fit: cover; /* This prevents the photo from looking stretched */
+      object-fit: cover;
     }
 
-    h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 2.5rem; color: var(--deep-red); }
+    h1 { 
+      font-family: 'Playfair Display', serif; 
+      font-size: 2.2rem; 
+      margin-bottom: 2.5rem; 
+      color: var(--deep-red); 
+    }
 
-    .btn-container { position: relative; height: 60px; display: flex; justify-content: center; gap: 20px; }
+    .btn-container { 
+      position: relative; 
+      height: 60px; 
+      display: flex; 
+      justify-content: center; 
+      gap: 20px; 
+    }
     
     button { 
-      padding: 12px 35px; border-radius: 2px; font-family: 'Inter', sans-serif; 
-      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; 
-      cursor: pointer; transition: all 0.3s ease; border: none; 
+      padding: 12px 35px; 
+      border-radius: 2px; 
+      font-size: 0.8rem; 
+      text-transform: uppercase; 
+      letter-spacing: 2px; 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      border: none; 
     }
     
-    #yes { background: var(--deep-red); color: white; z-index: 2; }
-    #yes:hover { transform: scale(1.05); background: #82121a; letter-spacing: 4px; }
+    #yes { 
+      background: var(--deep-red); 
+      color: white; 
+      z-index: 2; 
+    }
+
+    #yes:hover { 
+      transform: scale(1.05); 
+      background: #82121a; 
+      letter-spacing: 4px; 
+    }
     
     #no { 
-      background: transparent; color: var(--deep-red); 
+      background: transparent; 
+      color: var(--deep-red); 
       border: 1px solid var(--deep-red); 
-      transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
+
   </style>
 </head>
 <body>
+
+  <canvas id="flowCanvas"></canvas>
   <canvas id="trailCanvas"></canvas>
   <div class="bg-gradient"></div>
 
@@ -94,69 +155,147 @@
   </div>
 
   <script>
-    // --- Heart Cursor Trail ---
-    const canvas = document.getElementById('trailCanvas');
-    const ctx = canvas.getContext('2d');
+    // =============================
+    // FLOWING BACKGROUND HEARTS
+    // =============================
+
+    const flowCanvas = document.getElementById("flowCanvas");
+    const flowCtx = flowCanvas.getContext("2d");
+
+    function resizeFlow() {
+      flowCanvas.width = window.innerWidth;
+      flowCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeFlow);
+    resizeFlow();
+
+    class FlowHeart {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * flowCanvas.width;
+        this.y = flowCanvas.height + 50;
+        this.size = Math.random() * 20 + 15;
+        this.speed = Math.random() * 3 + 2;
+        this.opacity = Math.random() * 0.4 + 0.1;
+        this.swing = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.y -= this.speed;
+        this.x += Math.sin(this.swing) * 0.5;
+        this.swing += 0.02;
+
+        if (this.y < -50) this.reset();
+      }
+
+      draw() {
+        flowCtx.fillStyle = `rgba(163, 22, 33, ${this.opacity})`;
+        flowCtx.font = `${this.size}px serif`;
+        flowCtx.fillText("❤️", this.x, this.y);
+      }
+    }
+
+    const flowHearts = [];
+    for (let i = 0; i < 25; i++) {
+      flowHearts.push(new FlowHeart());
+    }
+
+    function animateFlow() {
+      flowCtx.clearRect(0, 0, flowCanvas.width, flowCanvas.height);
+      flowHearts.forEach(h => {
+        h.update();
+        h.draw();
+      });
+      requestAnimationFrame(animateFlow);
+    }
+
+    animateFlow();
+
+    // =============================
+    // CURSOR TRAIL HEARTS
+    // =============================
+
+    const trailCanvas = document.getElementById('trailCanvas');
+    const trailCtx = trailCanvas.getContext('2d');
     let particles = [];
 
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize); resize();
+    function resizeTrail() {
+      trailCanvas.width = window.innerWidth;
+      trailCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeTrail);
+    resizeTrail();
 
     window.addEventListener('mousemove', (e) => {
-      if (Math.random() > 0.7) { 
+      if (Math.random() > 0.7) {
         particles.push(new HeartParticle(e.x, e.y));
       }
     });
 
     class HeartParticle {
       constructor(x, y) {
-        this.x = x; this.y = y;
+        this.x = x;
+        this.y = y;
         this.size = Math.random() * 10 + 8;
         this.speedX = Math.random() * 2 - 1;
         this.speedY = Math.random() * 2 - 1;
         this.opacity = 1;
       }
+
       update() {
-        this.x += this.speedX; this.y += this.speedY;
+        this.x += this.speedX;
+        this.y += this.speedY;
         this.opacity -= 0.02;
       }
+
       draw() {
-        ctx.fillStyle = `rgba(163, 22, 33, ${this.opacity})`;
-        ctx.font = `${this.size}px serif`;
-        ctx.fillText('❤️', this.x, this.y);
+        trailCtx.fillStyle = `rgba(163, 22, 33, ${this.opacity})`;
+        trailCtx.font = `${this.size}px serif`;
+        trailCtx.fillText('❤️', this.x, this.y);
       }
     }
 
-    function animate() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function animateTrail() {
+      trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
       particles = particles.filter(p => p.opacity > 0);
-      particles.forEach(p => { p.update(); p.draw(); });
-      requestAnimationFrame(animate);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateTrail);
     }
-    animate();
 
-    // --- Smart Evasive No Button ---
+    animateTrail();
+
+    // =============================
+    // EVASIVE NO BUTTON
+    // =============================
+
     const noBtn = document.getElementById("no");
-    
+
     noBtn.addEventListener("mouseover", () => {
       const padding = 100;
-      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding) + padding/2;
-      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding) + padding/2;
-      
-      noBtn.style.position = 'fixed'; 
-      noBtn.style.left = x + 'px'; 
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding) + padding / 2;
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding) + padding / 2;
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = x + 'px';
       noBtn.style.top = y + 'px';
     });
 
-    // Navigation (Make sure you create a love.html file!)
     document.getElementById("yes").addEventListener("click", () => {
-      document.body.style.opacity = "0"; 
+      document.body.style.opacity = "0";
       document.body.style.transition = "1s";
       setTimeout(() => {
-        // You can change this to a new website URL or a local file
-        window.location.href = "love.html"; 
+        window.location.href = "love.html";
       }, 1000);
     });
+
   </script>
 </body>
 </html>
